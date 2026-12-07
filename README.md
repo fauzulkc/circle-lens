@@ -1,16 +1,16 @@
 # Circle Lens download numbers
 
-Read on 2026-12-06 (UTC) by the [stats workflow](https://github.com/fauzulkc/circle-lens/blob/main/.github/workflows/stats.yml), once a day. GitHub keeps only lifetime totals, so the CSV files here are the history, which starts on 2026-10-11.
+Read on 2026-12-07 (UTC) by the [stats workflow](https://github.com/fauzulkc/circle-lens/blob/main/.github/workflows/stats.yml), once a day. GitHub keeps only lifetime totals, so the CSV files here are the history, which starts on 2026-10-11.
 
 ## Downloads
 
 | | Last 7 days | Last 30 days | All time |
 |---|--:|--:|--:|
-| Windows app, from the download links | 13 | 79 | 362 |
+| Windows app, from the download links | 15 | 83 | 366 |
 | Browser extension, from the download links | 5 | 28 | 94 |
 | Website script, from the releases | 0 | 1 | 3 |
-| Website package, from npm | 25 | 79 | 891 |
-| Website script, loads through jsDelivr | 168 | 1,032 | 1,709 |
+| Website package, from npm | 26 | 81 | 895 |
+| Website script, loads through jsDelivr | 172 | 1,032 | 1,739 |
 
 - **The download links** are `releases/latest/download/CircleLens-Setup.exe` and `circle-lens-extension.zip`, the ones the website, README and llms.txt give: someone getting it, or getting it again.
 - The release rows show a week or a month once the history goes back that far.
@@ -22,9 +22,9 @@ A copy with "Update automatically" on (the default) downloads each new version o
 
 | Version | Released | Latest for | Update downloads | App, from the links | Extension, from the links |
 |---|---|--:|--:|--:|--:|
-| v1.3.0-preview.2 | 2026-10-13 | 55 days so far | 0 | 0 | 0 |
+| v1.3.0-preview.2 | 2026-10-13 | 56 days so far | 0 | 0 | 0 |
 | v1.3.0-preview.1 | 2026-10-12 | 2 h | 0 | 0 | 0 |
-| v1.2.3 | 2026-10-11 | 25 h | 41 | 320 | 86 |
+| v1.2.3 | 2026-10-11 | 25 h | 42 | 324 | 86 |
 | v1.2.2 | 2026-10-11 | under 1 h | 10 | 6 | 1 |
 | v1.2.1 | 2026-10-11 | under 1 h | 6 | 11 | 2 |
 | v1.2.0 | 2026-10-11 | 1 h | 6 | 7 | 2 |
