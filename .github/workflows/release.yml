@@ -120,12 +120,6 @@ jobs:
             exit 0
           }
           # wingetcreate updates a package winget already has; the first version went in by hand (store/winget).
-          try {
-            Invoke-RestMethod https://api.github.com/repos/microsoft/winget-pkgs/contents/manifests/f/FauzulChowdhury/CircleLens | Out-Null
-          } catch {
-            Write-Output "::notice::FauzulChowdhury.CircleLens isn't in winget-pkgs yet (its first pull request is still open), so this version was not submitted."
-            exit 0
-          }
           $version = $env:GITHUB_REF_NAME.TrimStart('v')
           $url = "https://github.com/$env:GITHUB_REPOSITORY/releases/download/$env:GITHUB_REF_NAME/CircleLens-Setup-$version.exe"
           Invoke-WebRequest https://aka.ms/wingetcreate/latest -OutFile wingetcreate.exe
