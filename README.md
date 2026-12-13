@@ -68,7 +68,7 @@ Zooming the whole screen fixes one line and breaks every other window. Circle Le
 | | **Windows app** | **Browser extension** | **Your website** |
 |---|---|---|---|
 | **Works in** | every app on the screen, on Windows 11 | any web page in Chrome, Edge or Firefox | your site, for every visitor |
-| **Get it** | [CircleLens-Setup.exe](https://github.com/fauzulkc/circle-lens/releases/latest/download/CircleLens-Setup.exe) | [circle-lens-extension.zip](https://github.com/fauzulkc/circle-lens/releases/latest/download/circle-lens-extension.zip) | one `<script>` tag, or `npm install circle-lens` |
+| **Get it** | [CircleLens-Setup.exe](https://github.com/fauzulkc/circle-lens/releases/latest/download/CircleLens-Setup.exe), or `winget install FauzulChowdhury.CircleLens` | [circle-lens-extension.zip](https://github.com/fauzulkc/circle-lens/releases/latest/download/circle-lens-extension.zip) | one `<script>` tag, or `npm install circle-lens` |
 | **Size** | 2.7 MB, no dependencies | 19 KB | 7 KB gzipped |
 | **Updates** | itself, once a day (you can turn it off) | with each new zip | when you bump the version |
 
@@ -76,7 +76,13 @@ On a **Mac or Linux**, there's a [preview of the app](#macos-and-linux-preview) 
 
 ### On Windows
 
-On **Windows 11**:
+On **Windows 11**, the quickest way is [winget](https://learn.microsoft.com/windows/package-manager/), which comes with Windows. Open a terminal and run:
+
+```
+winget install FauzulChowdhury.CircleLens
+```
+
+It installs for you only, needs no administrator password, and `winget upgrade` finds new versions. Or by hand:
 1. [Download **CircleLens-Setup.exe**](https://github.com/fauzulkc/circle-lens/releases/latest/download/CircleLens-Setup.exe), the newest version, and open it.
 2. If your browser or Windows warns you about it, that's because the app is new and isn't signed yet. [Here's how to get past each warning](#windows-or-your-browser-warns-you).
 3. Click **Install Circle Lens**. It needs no administrator password, and you choose whether it starts with Windows and updates itself.

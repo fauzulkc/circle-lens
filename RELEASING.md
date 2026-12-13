@@ -50,7 +50,7 @@ gh workflow run release.yml --repo fauzulkc/circle-lens -f tag=v1.2.0
 
 ### winget
 
-This works once the first version is in winget-pkgs (`store/winget/`, [microsoft/winget-pkgs#450626](https://github.com/microsoft/winget-pkgs/pull/450626)).
+The package is in winget-pkgs (the first version, from `store/winget/`, was merged in [microsoft/winget-pkgs#450626](https://github.com/microsoft/winget-pkgs/pull/450626)), so every release submits its own pull request.
 
 1. Create a GitHub **classic** personal access token with only the `public_repo` scope: Settings → Developer settings → Personal access tokens → Tokens (classic). Give it an expiry you'll remember to renew.
 2. Save it as the repository secret `WINGET_TOKEN`:

@@ -15,6 +15,8 @@ First find out which computer they use. Then follow the matching case.
 
 This is the easiest route, and it works everywhere on the screen: in every app, in documents, photos and the browser.
 
+**Quickest, if they're comfortable opening a terminal:** run `winget install FauzulChowdhury.CircleLens` (winget comes with Windows 11). It installs for that person only, needs no administrator password and shows no browser or "Windows protected your PC" warning. Then skip to step 5. Otherwise, follow the steps below.
+
 1. Download the app from https://github.com/fauzulkc/circle-lens/releases/latest/download/CircleLens-Setup.exe. That link always gives the newest version.
 2. The browser may hold the download back, saying the file **"isn't commonly downloaded"**, because the app is new and not yet signed. That means unfamiliar, not harmful.
    - **Edge:** in the downloads list, point at the file and click **…**, then **Keep**. In the "Make sure you trust…" box, click the arrow next to **Delete**, then **Keep anyway**.
