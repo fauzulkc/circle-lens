@@ -6,10 +6,10 @@ Read on 2026-12-16 (UTC) by the [stats workflow](https://github.com/fauzulkc/cir
 
 | | Last 7 days | Last 30 days | All time |
 |---|--:|--:|--:|
-| Windows app, from the download links | 29 | 79 | 395 |
-| Browser extension, from the download links | 14 | 29 | 108 |
+| Windows app, from the download links | 31 | 81 | 397 |
+| Browser extension, from the download links | 16 | 31 | 110 |
 | Website script, from the releases | 0 | 1 | 3 |
-| Website package, from npm | 43 | 103 | 944 |
+| Website package, from npm | 45 | 105 | 946 |
 | Website script, loads through jsDelivr | 140 | 962 | 1,996 |
 
 - **The download links** are `releases/latest/download/CircleLens-Setup.exe` and `circle-lens-extension.zip`, the ones the website, README and llms.txt give: someone getting it, or getting it again.
@@ -22,9 +22,9 @@ A copy with "Update automatically" on (the default) downloads each new version o
 
 | Version | Released | Latest for | Update downloads | App, from the links | Extension, from the links |
 |---|---|--:|--:|--:|--:|
-| v1.3.0-preview.2 | 2026-10-13 | 64 days so far | 0 | 0 | 0 |
+| v1.3.0-preview.2 | 2026-10-13 | 65 days so far | 0 | 0 | 0 |
 | v1.3.0-preview.1 | 2026-10-12 | 2 h | 0 | 0 | 0 |
-| v1.2.3 | 2026-10-11 | 25 h | 44 | 353 | 100 |
+| v1.2.3 | 2026-10-11 | 25 h | 45 | 355 | 102 |
 | v1.2.2 | 2026-10-11 | under 1 h | 10 | 6 | 1 |
 | v1.2.1 | 2026-10-11 | under 1 h | 6 | 11 | 2 |
 | v1.2.0 | 2026-10-11 | 1 h | 6 | 7 | 2 |
