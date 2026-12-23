@@ -5,6 +5,11 @@ package main
 // The overlay is the one window the lens lives in: topmost, click-through, never focused, with
 // per-pixel alpha, and left out of screen captures so the capture thread sees what is behind it.
 // internal/render draws each frame straight into its DIB; UpdateLayeredWindow puts it on screen.
+//
+// Windows 10 refuses to leave a window drawn with UpdateLayeredWindow out of captures, but accepts the
+// same window once it uses SetLayeredWindowAttributes instead. There the overlay is `blended`: the frame
+// is copied into the window, and DWM blends it by its own alpha because the window's frame is extended
+// over all of it (DwmExtendFrameIntoClientArea). It looks the same and stays click-through.
 
 import (
 	"fmt"
@@ -17,7 +22,8 @@ import (
 
 type overlay struct {
 	window   uintptr
-	excluded bool // Windows leaves it out of captures (Windows 11; Windows 10 refuses it for layered windows)
+	excluded bool // Windows leaves it out of captures
+	blended  bool // painted with BitBlt and blended by DWM, not UpdateLayeredWindow (Windows 10)
 	shown    bool
 	canvas   *dib
 	label    *render.Image
@@ -35,11 +41,46 @@ func newOverlay(module uintptr) (*overlay, bool) {
 	if window == 0 {
 		return nil, false
 	}
-	ok, _, err := procSetWindowDisplayAff.Call(window, wdaExcludeFromCapture)
-	if ok == 0 {
-		debugLog("cannot leave the lens out of captures (%v): it will show a still of the screen", err)
+	o := &overlay{window: window}
+	ok, _, _ := procSetWindowDisplayAff.Call(window, wdaExcludeFromCapture)
+	if o.excluded = ok != 0; !o.excluded {
+		o.blend()
 	}
-	return &overlay{window: window, excluded: ok != 0}, true
+	return o, true
+}
+
+// blend makes the overlay blended, if Windows then leaves it out of captures. If not, it stays as it was,
+// and the lens shows a still of the screen. Before Windows 10 version 2004 it doesn't try: there Windows
+// accepts the call but shows the window black in captures, so a live lens would magnify itself, black.
+func (o *overlay) blend() {
+	if build := windowsBuild(); build < windows10Version2004 {
+		debugLog("Windows build %d cannot leave the lens out of captures: it will show a still of the screen", build)
+		return
+	}
+	procSetLayeredWindowAttributes.Call(o.window, 0, 255, lwaAlpha)
+	// The exclusion comes last: left on a window that goes back to UpdateLayeredWindow, it turns it black in captures.
+	if result := o.extendFrame(-1); result < 0 {
+		debugLog("DwmExtendFrameIntoClientArea failed (%#x): the lens will show a still of the screen", uint32(result))
+	} else if ok, _, err := procSetWindowDisplayAff.Call(o.window, wdaExcludeFromCapture); ok == 0 {
+		debugLog("cannot leave the lens out of captures (%v): it will show a still of the screen", err)
+	} else {
+		o.excluded, o.blended = true, true
+		debugLog("DWM blends the lens: this Windows doesn't leave an UpdateLayeredWindow window out of captures")
+		return
+	}
+	o.extendFrame(0)
+	// UpdateLayeredWindow works again only once the layered style has been taken off and put back.
+	style, _, _ := procGetWindowLongPtr.Call(o.window, gwlExStyle)
+	procSetWindowLongPtr.Call(o.window, gwlExStyle, style&^wsExLayered)
+	procSetWindowLongPtr.Call(o.window, gwlExStyle, style)
+}
+
+// extendFrame extends the window's frame by margin on every side (-1: over the whole window, which has DWM
+// use the alpha of what is painted there). It returns the HRESULT.
+func (o *overlay) extendFrame(margin int32) int32 {
+	margins := [4]int32{margin, margin, margin, margin}
+	result, _, _ := procDwmExtendFrame.Call(o.window, uintptr(unsafe.Pointer(&margins)))
+	return int32(result)
 }
 
 // draw composes one frame around the capture's pointer and puts it on screen.
@@ -63,6 +104,10 @@ func (o *overlay) draw(capture *render.Capture, frame lens.Frame, radiusDip floa
 
 	pad := float64(render.Pad(scale))
 	destination := point{int32(math.Floor(capture.PointerX - radius - pad)), int32(math.Floor(capture.PointerY - radius - pad))}
+	if o.blended {
+		o.putBlended(destination)
+		return
+	}
 	dimensions := size{int32(side), int32(side)}
 	origin := point{}
 	blend := blendFunction{SourceConstantAlpha: 255, AlphaFormat: acSrcAlpha}
@@ -75,8 +120,34 @@ func (o *overlay) draw(capture *render.Capture, frame lens.Frame, radiusDip floa
 	}
 }
 
+// putBlended puts the canvas on screen in a blended overlay. The window is empty until it's painted.
+func (o *overlay) putBlended(at point) {
+	flags := uintptr(swpNoActivate | swpNoRedraw)
+	if o.shown {
+		flags |= swpNoZOrder
+	} else {
+		flags |= swpShowWindow
+		o.extendFrame(-1) // again at each opening, in case DWM restarted since the last
+	}
+	procSetWindowPos.Call(o.window, hwndTopmost, uintptr(at.X), uintptr(at.Y), uintptr(o.canvas.Width), uintptr(o.canvas.Height), flags)
+	o.shown = true
+	window, _, _ := procGetDC.Call(o.window)
+	procBitBlt.Call(window, 0, 0, uintptr(o.canvas.Width), uintptr(o.canvas.Height), o.canvas.dc, 0, 0, srcCopy)
+	procReleaseDC.Call(o.window, window)
+}
+
+// empty clears a blended overlay (every byte 0, so transparent). Windows clips the size to the window.
+func (o *overlay) empty() {
+	window, _, _ := procGetDC.Call(o.window)
+	procBitBlt.Call(window, 0, 0, math.MaxInt16, math.MaxInt16, 0, 0, 0, blackness)
+	procReleaseDC.Call(o.window, window)
+}
+
 func (o *overlay) hide() {
 	if o.shown {
+		if o.blended {
+			o.empty() // it shows again before it's painted
+		}
 		procShowWindow.Call(o.window, swHide)
 		o.shown = false
 	}

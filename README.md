@@ -67,7 +67,7 @@ Zooming the whole screen fixes one line and breaks every other window. Circle Le
 
 | | **Windows app** | **Browser extension** | **Your website** |
 |---|---|---|---|
-| **Works in** | every app on the screen, on Windows 11 | any web page in Chrome, Edge or Firefox | your site, for every visitor |
+| **Works in** | every app on the screen, on Windows 10 and 11 | any web page in Chrome, Edge or Firefox | your site, for every visitor |
 | **Get it** | [CircleLens-Setup.exe](https://github.com/fauzulkc/circle-lens/releases/latest/download/CircleLens-Setup.exe), or `winget install FauzulChowdhury.CircleLens` | [circle-lens-extension.zip](https://github.com/fauzulkc/circle-lens/releases/latest/download/circle-lens-extension.zip) | one `<script>` tag, or `npm install circle-lens` |
 | **Size** | 2.7 MB, no dependencies | 19 KB | 7 KB gzipped |
 | **Updates** | itself, once a day (you can turn it off) | with each new zip | when you bump the version |
@@ -90,7 +90,7 @@ It installs for you only, needs no administrator password, and `winget upgrade` 
 
 Its settings are behind the lens icon (a small ring) next to the clock. To remove it: Settings → Apps → Circle Lens → Uninstall.
 
-Windows 10 isn't supported. Windows 10 won't leave the lens out of the screen it reads, so there the lens shows a still picture taken as it opens, not a live view ([#4](https://github.com/fauzulkc/circle-lens/issues/4)). Microsoft ended support for Windows 10 in October 2025. The [browser extension](#in-your-browser) works there.
+On Windows 10, the lens is live from version 2004 on, in Circle Lens versions after 1.2.3 ([#4](https://github.com/fauzulkc/circle-lens/issues/4)). Otherwise it shows a still picture taken as it opens.
 
 <p align="center">
   <img src="docs/media/windows-app.png" alt="The Circle Lens setup window, and its settings panel from the tray" width="620">
@@ -213,7 +213,7 @@ No. Circle Lens collects no personal data: no account, no analytics, no tracking
 
 ### What doesn't it do yet?
 
-Windows 10, Wayland on Linux, and a few things browsers and Windows don't allow (the lens can't appear over the lock screen, for one). The full list is under [Known limits](docs/how-it-works.md#known-limits).
+Windows 10 before version 2004, Wayland on Linux, and a few things browsers and Windows don't allow (the lens can't appear over the lock screen, for one). The full list is under [Known limits](docs/how-it-works.md#known-limits).
 
 ## Contributing
 

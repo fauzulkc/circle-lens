@@ -18,7 +18,7 @@ Draw a circle twice with the mouse to open a magnifying lens at the pointer. It 
 - **Settings are untrusted.** They go through `cleanSettings` (JS) or `settings.Parse` (Go) on every load.
 - **Windows backend rules:**
   - The low-level mouse hook runs on its own locked thread (`hook_windows.go`) and only posts to the UI thread. Never do slow work in it, because it delays every mouse event on the system.
-  - The lens window is left out of screen captures (`WDA_EXCLUDEFROMCAPTURE`). That is what lets the capture see behind it, and also why screenshots never show it: use `CIRCLE_LENS_FRAMES`.
+  - The lens window is left out of screen captures (`WDA_EXCLUDEFROMCAPTURE`). That is what lets the capture see behind it, and also why screenshots never show it: use `CIRCLE_LENS_FRAMES`. Windows 10 refuses this for a window drawn with `UpdateLayeredWindow`, so there the overlay is `blended` (`SetLayeredWindowAttributes`, with DWM blending it; see `overlay_windows.go`).
   - Tray: left click opens the flyout (`flyout_windows.go`, compact, always dark), right click the native menu (`tray_windows.go`). Keep the two offering the same settings.
   - The flyout and the setup window (`setup_windows.go`) share the website's look: palette and pieces in `brand_windows.go`, drawing in `paint_windows.go`. Their static parts (`panelLayer`) are drawn once per showing; animation frames redraw only what moves. Check changes with `CIRCLE_LENS_PREVIEW` (test builds), which draws them offscreen to `CIRCLE_LENS_FRAMES`.
   - Fonts are never bundled. `chooseFont` (`paint_windows.go`) picks the best installed face for each role, then Windows' own.
