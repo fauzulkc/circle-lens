@@ -32,6 +32,9 @@ var (
 	advapi32 = systemDLL("advapi32.dll")
 	dwmapi   = systemDLL("dwmapi.dll")
 	uxtheme  = systemDLL("uxtheme.dll")
+	ntdll    = systemDLL("ntdll.dll")
+
+	procRtlGetVersion = ntdll.NewProc("RtlGetVersion")
 
 	procRegisterClassEx             = user32.NewProc("RegisterClassExW")
 	procCreateWindowEx              = user32.NewProc("CreateWindowExW")
@@ -44,6 +47,7 @@ var (
 	procGetMonitorInfo              = user32.NewProc("GetMonitorInfoW")
 	procFindWindow                  = user32.NewProc("FindWindowW")
 	procGetWindowThreadProcessId    = user32.NewProc("GetWindowThreadProcessId")
+	procSetProp                     = user32.NewProc("SetPropW")
 	procSetWindowPos                = user32.NewProc("SetWindowPos")
 	procGetMessage                  = user32.NewProc("GetMessageW")
 	procTranslateMessage            = user32.NewProc("TranslateMessage")
@@ -61,6 +65,9 @@ var (
 	procGetAsyncKeyState            = user32.NewProc("GetAsyncKeyState")
 	procUpdateLayeredWindow         = user32.NewProc("UpdateLayeredWindow")
 	procSetWindowDisplayAff         = user32.NewProc("SetWindowDisplayAffinity")
+	procSetLayeredWindowAttributes  = user32.NewProc("SetLayeredWindowAttributes")
+	procGetWindowLongPtr            = user32.NewProc("GetWindowLongPtrW")
+	procSetWindowLongPtr            = user32.NewProc("SetWindowLongPtrW")
 	procMonitorFromPoint            = user32.NewProc("MonitorFromPoint")
 	procCreatePopupMenu             = user32.NewProc("CreatePopupMenu")
 	procInsertMenuItem              = user32.NewProc("InsertMenuItemW")
@@ -100,7 +107,8 @@ var (
 
 	procGetDpiForMonitor = shcore.NewProc("GetDpiForMonitor")
 
-	procDwmFlush = dwmapi.NewProc("DwmFlush")
+	procDwmFlush       = dwmapi.NewProc("DwmFlush")
+	procDwmExtendFrame = dwmapi.NewProc("DwmExtendFrameIntoClientArea")
 
 	procRegOpenKeyEx    = advapi32.NewProc("RegOpenKeyExW")
 	procRegSetValueEx   = advapi32.NewProc("RegSetValueExW")
@@ -164,15 +172,21 @@ const (
 
 	swpNoSize     = 0x0001
 	swpNoMove     = 0x0002
+	swpNoRedraw   = 0x0008
 	swpNoActivate = 0x0010
+	swpShowWindow = 0x0040
 
 	ulwAlpha   = 0x2
 	acSrcAlpha = 0x1
+	lwaAlpha   = 0x2
+
+	gwlExStyle = ^uintptr(19) // GWL_EXSTYLE, -20
 
 	wdaExcludeFromCapture = 0x11
 
 	srcCopy        = 0x00CC0020
 	captureBlt     = 0x40000000
+	blackness      = 0x00000042
 	stdErrorHandle = ^uintptr(11) // STD_ERROR_HANDLE, (DWORD)-12
 
 	modAlt      = 0x1
@@ -446,3 +460,16 @@ func (d *dib) Detach() uintptr {
 }
 
 func (d *dib) Close() { procDeleteObject.Call(d.Detach()) }
+
+const windows10Version2004 = 19041
+
+// windowsBuild is the real build number (GetVersionEx can report an older one), or 0 if unknown.
+func windowsBuild() uint32 {
+	var version struct {
+		Size, Major, Minor, Build, Platform uint32
+		ServicePack                         [128]uint16
+	}
+	version.Size = uint32(unsafe.Sizeof(version))
+	procRtlGetVersion.Call(uintptr(unsafe.Pointer(&version)))
+	return version.Build
+}

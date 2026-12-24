@@ -64,7 +64,7 @@ How it gets there:
 
 The gesture, lens state machine, renderer, settings and icon are portable Go. Each OS adds a backend that reads the pointer, copies the screen around it while leaving the lens out, puts a per-pixel-alpha window on top, and shows a tray or menu-bar icon:
 
-- **Windows.** A layered, click-through window left out of captures (`WDA_EXCLUDEFROMCAPTURE`), GDI capture, a low-level mouse hook.
+- **Windows.** A layered, click-through window left out of captures (`WDA_EXCLUDEFROMCAPTURE`), GDI capture, a low-level mouse hook. On Windows 11 the window has per-pixel alpha (`UpdateLayeredWindow`). Windows 10 refuses to leave such a window out of captures, but accepts a layered window that uses `SetLayeredWindowAttributes`, so there the same frame is copied into one, and DWM blends it by its own alpha (`DwmExtendFrameIntoClientArea`). That window covers the whole desktop and stays still while the lens moves in it, because moving a window and painting it reach the screen at different times, and the lens would shake.
 - **macOS (preview, `*_darwin.go`).** A borderless, click-through `NSPanel`; ScreenCaptureKit with this app left out of the capture (Screen Recording permission); a global mouse monitor (no permission); a listen-only key tap for a double-tap shortcut (Input Monitoring) and Carbon hot keys for combinations (no permission); an `NSStatusItem` menu. This backend uses cgo; the others don't.
 - **Linux, X11 (preview, `*_linux.go`).** An override-redirect ARGB window with an empty SHAPE input region (click-through); XInput2 raw events for the pointer, which arrive only while it moves; key and button grabs; a StatusNotifierItem tray with a dbusmenu menu. X11 can't leave a window out of a capture, so the capture reads the windows under the lens one by one, from their offscreen copies, skipping the lens. A compositor keeps those copies; without one, the app asks the X server to keep them while the lens is open (Composite's automatic redirection). X11 and D-Bus are spoken directly over their sockets, so it stays pure Go.
 - **Linux, Wayland (planned).** Compositors don't let apps read the global pointer or draw overlays freely. GNOME will get a Shell extension (it runs inside the compositor, so the lens stays live); KDE and wlroots desktops a layer-shell lens on a Screenshot-portal still, opened by a shortcut.
@@ -113,7 +113,7 @@ docs/                    these pages, and the README's images (docs/media)
   - Custom elements are created again in the copy, so their setup code runs again.
   - Animations show in their finished state, and hover states don't show.
 - **Desktop:**
-  - Windows 11 is required for a live lens. Windows 10 refuses to leave a layered window (`UpdateLayeredWindow`) out of captures, even from version 2004 on, so there the lens shows a still of the whole monitor, taken as it opens. The *Capture exclusion* workflow checks this on Windows Server 2022 and 2025. Windows 10 isn't supported.
+  - Before Windows 10 version 2004, Windows can't leave a window out of captures at all, so there the lens shows a still of the whole monitor, taken as it opens. From 2004 on it's live; the *Capture exclusion* workflow checks that on Windows Server 2022 and 2025.
   - Fast-moving video under a still lens updates about 30 times a second.
   - Shift twice clashes with apps that use it too (JetBrains IDEs, for one); pick another shortcut there. PowerToys' Find My Mouse uses Ctrl twice by default.
   - The lens can't appear over the UAC secure desktop or the lock screen.

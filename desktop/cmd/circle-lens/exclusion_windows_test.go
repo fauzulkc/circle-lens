@@ -18,7 +18,7 @@ const wdaMonitor = 0x01 // WDA_MONITOR: shown black in captures (every Windows s
 // way the app needs for a live lens. It makes the overlay exactly as the app does (newOverlay), shows a
 // solid magenta square in it, and captures that spot as the capturer does. It puts a window on the
 // desktop, so it runs only when asked: CIRCLE_LENS_EXCLUSION_TEST=1 (the exclusion workflow sets it).
-// It reports rather than fails: the answer differs between Windows versions.
+// It fails only where the lens should be live (Windows 10 version 2004 on) and is in the capture.
 func TestCaptureExclusion(t *testing.T) {
 	if os.Getenv("CIRCLE_LENS_EXCLUSION_TEST") != "1" {
 		t.Skip("set CIRCLE_LENS_EXCLUSION_TEST=1 to run it (it shows a window)")
@@ -38,7 +38,7 @@ func TestCaptureExclusion(t *testing.T) {
 		t.Fatal("could not create the overlay window")
 	}
 	defer procDestroyWindow.Call(lens.window)
-	note("overlay (layered, transparent, topmost): newOverlay says excluded = %v", lens.excluded)
+	note("overlay (layered, transparent, topmost): newOverlay says excluded = %v, blended = %v", lens.excluded, lens.blended)
 
 	// The call again, for its error, and what Windows says the window's affinity now is.
 	result, _, err := procSetWindowDisplayAff.Call(lens.window, wdaExcludeFromCapture)
@@ -72,16 +72,24 @@ func TestCaptureExclusion(t *testing.T) {
 	before := magentaAt(left+side/2, top+side/2, srcCopy|captureBlt)
 	destination, dimensions, origin := point{left, top}, size{side, side}, point{}
 	blend := blendFunction{SourceConstantAlpha: 255, AlphaFormat: acSrcAlpha}
-	shown, _, err := procUpdateLayeredWindow.Call(lens.window, 0, uintptr(unsafe.Pointer(&destination)), uintptr(unsafe.Pointer(&dimensions)), canvas.dc,
-		uintptr(unsafe.Pointer(&origin)), 0, uintptr(unsafe.Pointer(&blend)), ulwAlpha)
-	note("UpdateLayeredWindow = %d (%v); the spot was magenta before showing it: %v", shown, err, before)
+	if lens.blended {
+		lens.canvas = canvas
+		lens.putBlended(destination)
+		note("shown as a blended window; the spot was magenta before showing it: %v", before)
+	} else {
+		shown, _, err := procUpdateLayeredWindow.Call(lens.window, 0, uintptr(unsafe.Pointer(&destination)), uintptr(unsafe.Pointer(&dimensions)), canvas.dc,
+			uintptr(unsafe.Pointer(&origin)), 0, uintptr(unsafe.Pointer(&blend)), ulwAlpha)
+		note("UpdateLayeredWindow = %d (%v); the spot was magenta before showing it: %v", shown, err, before)
+	}
 	// Again once the window has content (Windows 10 may need it), then once it's on screen.
 	result, _, err = procSetWindowDisplayAff.Call(lens.window, wdaExcludeFromCapture)
-	note("after the first UpdateLayeredWindow, still hidden: SetWindowDisplayAffinity = %d (%v); GetWindowDisplayAffinity = %#x", result, err, affinityOf(lens.window))
+	note("after the first frame: SetWindowDisplayAffinity = %d (%v); GetWindowDisplayAffinity = %#x", result, err, affinityOf(lens.window))
 	procShowWindow.Call(lens.window, swShowNoActivate)
 	procSetWindowPos.Call(lens.window, hwndTopmost, 0, 0, 0, 0, swpNoMove|swpNoSize|swpNoActivate)
 	settle(10)
-	note("**the lens is in a capture with CAPTUREBLT (as the app captures): %v**", magentaAt(left+side/2, top+side/2, srcCopy|captureBlt))
+	captured := magentaAt(left+side/2, top+side/2, srcCopy|captureBlt)
+	affinity := affinityOf(lens.window) // shown black in captures wouldn't be magenta either
+	note("**the lens is in a capture with CAPTUREBLT (as the app captures): %v**", captured)
 	note("the lens is in a capture without CAPTUREBLT: %v", magentaAt(left+side/2, top+side/2, srcCopy))
 	result, _, err = procSetWindowDisplayAff.Call(lens.window, wdaExcludeFromCapture)
 	settle(5)
@@ -90,7 +98,11 @@ func TestCaptureExclusion(t *testing.T) {
 	// The control: with no affinity the square must show, or the two answers above mean nothing.
 	procSetWindowDisplayAff.Call(lens.window, 0)
 	settle(5)
-	note("control, no affinity: the lens is in a capture with CAPTUREBLT: %v (should be true)", magentaAt(left+side/2, top+side/2, srcCopy|captureBlt))
+	control := magentaAt(left+side/2, top+side/2, srcCopy|captureBlt)
+	note("control, no affinity: the lens is in a capture with CAPTUREBLT: %v (should be true)", control)
+	if control && windowsBuild() >= windows10Version2004 && (captured || !lens.excluded || affinity != wdaExcludeFromCapture) {
+		t.Errorf("the lens can't be live on this Windows (build %d)", windowsBuild())
+	}
 
 	if summary := os.Getenv("GITHUB_STEP_SUMMARY"); summary != "" {
 		if file, err := os.OpenFile(summary, os.O_APPEND|os.O_WRONLY, 0o644); err == nil {
