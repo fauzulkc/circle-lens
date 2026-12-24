@@ -1,16 +1,16 @@
 # Circle Lens download numbers
 
-Read on 2026-12-23 (UTC) by the [stats workflow](https://github.com/fauzulkc/circle-lens/blob/main/.github/workflows/stats.yml), once a day. GitHub keeps only lifetime totals, so the CSV files here are the history, which starts on 2026-10-11.
+Read on 2026-12-24 (UTC) by the [stats workflow](https://github.com/fauzulkc/circle-lens/blob/main/.github/workflows/stats.yml), once a day. GitHub keeps only lifetime totals, so the CSV files here are the history, which starts on 2026-10-11.
 
 ## Downloads
 
 | | Last 7 days | Last 30 days | All time |
 |---|--:|--:|--:|
-| Windows app, from the download links | 18 | 75 | 415 |
-| Browser extension, from the download links | 10 | 32 | 120 |
+| Windows app, from the download links | 14 | 74 | 418 |
+| Browser extension, from the download links | 15 | 38 | 127 |
 | Website script, from the releases | 0 | 0 | 3 |
-| Website package, from npm | 23 | 118 | 975 |
-| Website script, loads through jsDelivr | 190 | 895 | 2,243 |
+| Website package, from npm | 14 | 117 | 975 |
+| Website script, loads through jsDelivr | 148 | 895 | 2,266 |
 
 - **The download links** are `releases/latest/download/CircleLens-Setup.exe` and `circle-lens-extension.zip`, the ones the website, README and llms.txt give: someone getting it, or getting it again.
 - The release rows show a week or a month once the history goes back that far.
@@ -22,9 +22,9 @@ A copy with "Update automatically" on (the default) downloads each new version o
 
 | Version | Released | Latest for | Update downloads | App, from the links | Extension, from the links |
 |---|---|--:|--:|--:|--:|
-| v1.3.0-preview.2 | 2026-10-13 | 72 days so far | 0 | 0 | 0 |
+| v1.3.0-preview.2 | 2026-10-13 | 73 days so far | 0 | 0 | 0 |
 | v1.3.0-preview.1 | 2026-10-12 | 2 h | 0 | 0 | 0 |
-| v1.2.3 | 2026-10-11 | 25 h | 50 | 373 | 112 |
+| v1.2.3 | 2026-10-11 | 25 h | 54 | 376 | 119 |
 | v1.2.2 | 2026-10-11 | under 1 h | 10 | 6 | 1 |
 | v1.2.1 | 2026-10-11 | under 1 h | 6 | 11 | 2 |
 | v1.2.0 | 2026-10-11 | 1 h | 6 | 7 | 2 |
@@ -35,6 +35,6 @@ A copy with "Update automatically" on (the default) downloads each new version o
 
 ## Repository
 
-31 stars, 0 forks, 0 watching.
+33 stars, 1 fork, 0 watching.
 
 Traffic (views, visitors, referrers) isn't saved: it needs the `TRAFFIC_TOKEN` secret ([RELEASING.md](https://github.com/fauzulkc/circle-lens/blob/main/RELEASING.md#download-numbers)).
