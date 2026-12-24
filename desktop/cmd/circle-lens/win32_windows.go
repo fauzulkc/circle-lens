@@ -47,6 +47,7 @@ var (
 	procGetMonitorInfo              = user32.NewProc("GetMonitorInfoW")
 	procFindWindow                  = user32.NewProc("FindWindowW")
 	procGetWindowThreadProcessId    = user32.NewProc("GetWindowThreadProcessId")
+	procSetProp                     = user32.NewProc("SetPropW")
 	procSetWindowPos                = user32.NewProc("SetWindowPos")
 	procGetMessage                  = user32.NewProc("GetMessageW")
 	procTranslateMessage            = user32.NewProc("TranslateMessage")
@@ -171,7 +172,6 @@ const (
 
 	swpNoSize     = 0x0001
 	swpNoMove     = 0x0002
-	swpNoZOrder   = 0x0004
 	swpNoRedraw   = 0x0008
 	swpNoActivate = 0x0010
 	swpShowWindow = 0x0040

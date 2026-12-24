@@ -9,10 +9,12 @@ package main
 // Windows 10 refuses to leave a window drawn with UpdateLayeredWindow out of captures, but accepts the
 // same window once it uses SetLayeredWindowAttributes instead. There the overlay is `blended`: the frame
 // is copied into the window, and DWM blends it by its own alpha because the window's frame is extended
-// over all of it (DwmExtendFrameIntoClientArea). It looks the same and stays click-through.
+// over all of it (DwmExtendFrameIntoClientArea). It looks the same and stays click-through. That window
+// covers the whole desktop and stays still; only the lens in it moves (putBlended).
 
 import (
 	"fmt"
+	"image"
 	"math"
 	"unsafe"
 
@@ -26,6 +28,9 @@ type overlay struct {
 	blended  bool // painted with BitBlt and blended by DWM, not UpdateLayeredWindow (Windows 10)
 	shown    bool
 	canvas   *dib
+	place    rect            // where a blended overlay is: the whole desktop, every monitor
+	drawn    image.Rectangle // where the lens is in it
+	patch    *dib            // what one step of the lens changes there
 	label    *render.Image
 	labelKey string
 	renderer render.Renderer
@@ -65,6 +70,8 @@ func (o *overlay) blend() {
 		debugLog("cannot leave the lens out of captures (%v): it will show a still of the screen", err)
 	} else {
 		o.excluded, o.blended = true, true
+		// Covering the desktop doesn't make it a full-screen app, for which Windows would lower the taskbar.
+		procSetProp.Call(o.window, uintptr(unsafe.Pointer(wide("NonRudeHWND"))), 1)
 		debugLog("DWM blends the lens: this Windows doesn't leave an UpdateLayeredWindow window out of captures")
 		return
 	}
@@ -120,20 +127,46 @@ func (o *overlay) draw(capture *render.Capture, frame lens.Frame, radiusDip floa
 	}
 }
 
-// putBlended puts the canvas on screen in a blended overlay. The window is empty until it's painted.
+// putBlended puts the canvas on screen in a blended overlay. Moving a window and painting it reach the
+// screen in different refreshes, so a lens that moved with its window would shake. Instead the window stays
+// still, over the whole desktop, and a single copy both clears the lens where it was and draws it where it is.
 func (o *overlay) putBlended(at point) {
-	flags := uintptr(swpNoActivate | swpNoRedraw)
-	if o.shown {
-		flags |= swpNoZOrder
-	} else {
-		flags |= swpShowWindow
+	left, top := systemMetric(smXVirtualScreen), systemMetric(smYVirtualScreen)
+	place := rect{left, top, left + systemMetric(smCxVirtualScreen), top + systemMetric(smCyVirtualScreen)}
+	if !o.shown || o.place != place {
 		o.extendFrame(-1) // again at each opening, in case DWM restarted since the last
+		procSetWindowPos.Call(o.window, hwndTopmost, uintptr(left), uintptr(top), uintptr(place.Right-left), uintptr(place.Bottom-top), swpNoActivate|swpNoRedraw|swpShowWindow)
+		o.empty()
+		o.shown, o.place, o.drawn = true, place, image.Rectangle{}
 	}
-	procSetWindowPos.Call(o.window, hwndTopmost, uintptr(at.X), uintptr(at.Y), uintptr(o.canvas.Width), uintptr(o.canvas.Height), flags)
-	o.shown = true
+
+	canvas := o.canvas
+	next := image.Rect(0, 0, canvas.Width, canvas.Height).Add(image.Pt(int(at.X-left), int(at.Y-top)))
+	area := next.Union(o.drawn)
+	if o.patch == nil || o.patch.Width < area.Dx() || o.patch.Height < area.Dy() {
+		width, height := area.Dx(), area.Dy()
+		if o.patch != nil {
+			width, height = max(width, o.patch.Width), max(height, o.patch.Height)
+			o.patch.Close()
+		}
+		var ok bool
+		if o.patch, ok = newDIB(width, height); !ok {
+			o.patch = nil
+			return
+		}
+	}
+	patch, corner := o.patch, next.Min.Sub(area.Min)
+	for y := 0; y < area.Dy(); y++ {
+		row := patch.Pixels[y*patch.Width*4:][:area.Dx()*4]
+		clear(row)
+		if line := y - corner.Y; line >= 0 && line < canvas.Height {
+			copy(row[corner.X*4:], canvas.Pixels[line*canvas.Width*4:][:canvas.Width*4])
+		}
+	}
 	window, _, _ := procGetDC.Call(o.window)
-	procBitBlt.Call(window, 0, 0, uintptr(o.canvas.Width), uintptr(o.canvas.Height), o.canvas.dc, 0, 0, srcCopy)
+	procBitBlt.Call(window, uintptr(area.Min.X), uintptr(area.Min.Y), uintptr(area.Dx()), uintptr(area.Dy()), patch.dc, 0, 0, srcCopy)
 	procReleaseDC.Call(o.window, window)
+	o.drawn = next
 }
 
 // empty clears a blended overlay (every byte 0, so transparent). Windows clips the size to the window.
@@ -153,11 +186,15 @@ func (o *overlay) hide() {
 	}
 }
 
-// release frees the canvas and label; they are made again on the next open.
+// release frees the bitmaps and label; they are made again on the next open.
 func (o *overlay) release() {
 	if o.canvas != nil {
 		o.canvas.Close()
 		o.canvas = nil
+	}
+	if o.patch != nil {
+		o.patch.Close()
+		o.patch = nil
 	}
 	o.label, o.labelKey = nil, ""
 	o.renderer = render.Renderer{}
