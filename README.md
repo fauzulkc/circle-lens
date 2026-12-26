@@ -1,16 +1,16 @@
 # Circle Lens download numbers
 
-Read on 2026-12-25 (UTC) by the [stats workflow](https://github.com/fauzulkc/circle-lens/blob/main/.github/workflows/stats.yml), once a day. GitHub keeps only lifetime totals, so the CSV files here are the history, which starts on 2026-10-11.
+Read on 2026-12-26 (UTC) by the [stats workflow](https://github.com/fauzulkc/circle-lens/blob/main/.github/workflows/stats.yml), once a day. GitHub keeps only lifetime totals, so the CSV files here are the history, which starts on 2026-10-11.
 
 ## Downloads
 
 | | Last 7 days | Last 30 days | All time |
 |---|--:|--:|--:|
-| Windows app, from the download links | 14 | 72 | 419 |
+| Windows app, from the download links | 26 | 83 | 431 |
 | Browser extension, from the download links | 13 | 38 | 127 |
 | Website script, from the releases | 0 | 0 | 3 |
-| Website package, from npm | 9 | 117 | 977 |
-| Website script, loads through jsDelivr | 141 | 896 | 2,295 |
+| Website package, from npm | 15 | 123 | 984 |
+| Website script, loads through jsDelivr | 133 | 901 | 2,320 |
 
 - **The download links** are `releases/latest/download/CircleLens-Setup.exe` and `circle-lens-extension.zip`, the ones the website, README and llms.txt give: someone getting it, or getting it again.
 - The release rows show a week or a month once the history goes back that far.
@@ -24,14 +24,14 @@ A copy with "Update automatically" on (the default) downloads each new version o
 |---|---|--:|--:|--:|--:|
 | v1.3.0-preview.2 | 2026-10-13 | 74 days so far | 0 | 0 | 0 |
 | v1.3.0-preview.1 | 2026-10-12 | 2 h | 0 | 0 | 0 |
-| v1.2.3 | 2026-10-11 | 25 h | 55 | 377 | 119 |
-| v1.2.2 | 2026-10-11 | under 1 h | 10 | 6 | 1 |
-| v1.2.1 | 2026-10-11 | under 1 h | 6 | 11 | 2 |
-| v1.2.0 | 2026-10-11 | 1 h | 6 | 7 | 2 |
-| v1.1.0 | 2026-10-11 | under 1 h | 5 | 3 | 0 |
-| v1.0.0 | 2026-10-11 | under 1 h | 4 | 3 | 0 |
-| v0.9.0 | 2026-10-11 | under 1 h | 4 | 6 | 1 |
-| v0.8.0 | 2026-10-11 | under 1 h | 5 | 2 | 0 |
+| v1.2.3 | 2026-10-11 | 25 h | 57 | 380 | 119 |
+| v1.2.2 | 2026-10-11 | under 1 h | 11 | 7 | 1 |
+| v1.2.1 | 2026-10-11 | under 1 h | 7 | 12 | 2 |
+| v1.2.0 | 2026-10-11 | 1 h | 7 | 8 | 2 |
+| v1.1.0 | 2026-10-11 | under 1 h | 6 | 4 | 0 |
+| v1.0.0 | 2026-10-11 | under 1 h | 5 | 4 | 0 |
+| v0.9.0 | 2026-10-11 | under 1 h | 5 | 7 | 1 |
+| v0.8.0 | 2026-10-11 | under 1 h | 6 | 3 | 0 |
 
 ## Repository
 
